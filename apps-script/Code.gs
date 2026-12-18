@@ -1,6 +1,6 @@
 /**
  * Sri Radha Kalyanam – Mahanivedhyam sign-up backend
- * Paste into Extensions > Apps Script of the "Nivedhyam Repsonses" sheet,
+ * Standalone Apps Script project (script.google.com) that reads the "Nivedhyam Repsonses" sheet by ID.
  * then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
  * After changing this code later: Deploy > Manage deployments > ✏️ > Version: New version > Deploy.
  *
@@ -17,10 +17,11 @@
  *   - One dish per phone number.
  */
 
+var SHEET_ID = '15-2B_Te5hypKwY_SfFfHHLatznabOH6XeCzSCfaIrJk'; // the Nivedhyam Repsonses sheet
 var SHEET_NAME = ''; // leave blank to use the first tab
 
 function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SpreadsheetApp.openById(SHEET_ID);
   return SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
 }
 
