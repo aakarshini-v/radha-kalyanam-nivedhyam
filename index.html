@@ -510,7 +510,8 @@
   function load(){
     loadState="loading"; renderList();
     if(DEMO){ setTimeout(function(){ items=DEMO_ITEMS.slice(); loadState="ok"; renderList(); },300); return; }
-    fetch(API+(API.indexOf("?")>-1?"&":"?")+"t="+Date.now())
+    var ctl=window.AbortController?new AbortController():null; if(ctl) setTimeout(function(){ctl.abort()},25000);
+    fetch(API+(API.indexOf("?")>-1?"&":"?")+"t="+Date.now(), ctl?{signal:ctl.signal}:{})
       .then(function(r){return r.json()})
       .then(function(d){ if(!d.ok) throw 0; items=d.items; loadState="ok"; renderList(); })
       .catch(function(){ loadState="err"; renderList(); });
