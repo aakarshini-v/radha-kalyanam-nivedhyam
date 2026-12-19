@@ -503,11 +503,44 @@
     };
   });
   $("#cta").onclick=function(){
-    if(mine){ fillDone(); show("done"); return; }
+    if(mine){ fillDone(); show("done"); checkMine(); return; }
     sel=null; updateNext(); show("dishes"); load();
   };
 
-  function load(){
+  // Ask the sheet if this phone still has a dish. If the organisers cleared it, forget it here too.
+  function forgetMine(){
+    mine=null; try{localStorage.removeItem("rk_mine")}catch(e){}
+    $("#cta").textContent=t("cta");
+  }
+  function checkMine(){
+    if(!mine||DEMO||!API) return;
+    var ph=mine.phone||(function(){try{return localStorage.getItem("rk_phone")}catch(e){return ""}})();
+    if(!ph){ return; }
+    fetch(API+(API.indexOf("?")>-1?"&":"?")+"phone="+encodeURIComponent(ph)+"&t="+Date.now())
+      .then(function(r){return r.json()})
+      .then(function(d){
+        if(!d||!d.ok) return;
+        if(!d.mine){
+          forgetMine();
+          if($("#done").classList.contains("on")){ sel=null; updateNext(); show("dishes"); load(); }
+        } else {
+          var keep=mine.name; mine={item:d.mine.item,qty:d.mine.qty,time:d.mine.time,section:d.mine.section,name:keep,phone:ph};
+          try{localStorage.setItem("rk_mine",JSON.stringify(mine))}catch(e){}
+          if($("#done").classList.contains("on")) fillDone();
+        }
+      }).catch(function(){});
+  }
+
+  function load(quiet){
+    if(quiet){
+      if(DEMO||!API||loadState!=="ok") return;
+      fetch(API+(API.indexOf("?")>-1?"&":"?")+"t="+Date.now()).then(function(r){return r.json()}).then(function(d){
+        if(!d.ok) return; items=d.items;
+        if(sel && !items.some(function(x){return x.id===sel.id})) sel=null;
+        renderList(); updateNext();
+      }).catch(function(){});
+      return;
+    }
     loadState="loading"; renderList();
     if(DEMO){ setTimeout(function(){ items=DEMO_ITEMS.slice(); loadState="ok"; renderList(); },300); return; }
     var ctl=window.AbortController?new AbortController():null; if(ctl) setTimeout(function(){ctl.abort()},25000);
@@ -624,9 +657,9 @@
       try{localStorage.setItem("rk_name",name);localStorage.setItem("rk_phone",phone);}catch(e){}
       if(d.ok){
         if(DEMO) items=items.filter(function(x){return x.id!==sel.id});
-        finish({item:sel.item,qty:sel.qty,time:d.time||sel.time||"",section:sel.section,name:name});
+        finish({item:sel.item,qty:sel.qty,time:d.time||sel.time||"",section:sel.section,name:name,phone:phone});
       } else if(d.error==="already"){
-        finish({item:d.item,qty:d.qty,time:d.time||"",section:d.section,name:name,already:true});
+        finish({item:d.item,qty:d.qty,time:d.time||"",section:d.section,name:name,phone:phone,already:true});
       } else if(d.error==="taken"||d.error==="not_found"){
         alert(t("eTaken")); sel=null; show("dishes"); load(); updateNext();
       } else if(d.error==="invalid_phone"){ $("#msg").textContent=t("ePhone"); }
@@ -635,6 +668,14 @@
       else { $("#msg").textContent=t("eNet"); }
     }).catch(function(){ reset(); $("#msg").textContent=t("eNet"); });
   };
+
+  setInterval(function(){ if($("#dishes").classList.contains("on")) load(true); },20000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState!=="visible") return;
+    if($("#dishes").classList.contains("on")) load(true);
+    checkMine();
+  });
+  checkMine();
 
   var saved=null; try{saved=localStorage.getItem("rk_lang")}catch(e){}
   if(saved) lang=saved;

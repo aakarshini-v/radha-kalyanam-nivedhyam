@@ -74,6 +74,12 @@ function isOpen_(d) { return !d.name && !/catering/i.test(d.qty); }
 // Public list: only dishes still free. Never returns names or numbers.
 function doGet(e) {
   var dishes = readDishes_(getSheet_().getDataRange().getDisplayValues());
+  // ?phone=XXXXXXXXXX -> does this number still hold a dish? (lets a person choose again once you clear their row)
+  var ph = e && e.parameter && e.parameter.phone ? String(e.parameter.phone).replace(/\D/g, '').slice(-10) : '';
+  if (ph) {
+    var m = dishes.filter(function (x) { return x.phone === ph; })[0];
+    return json_({ ok: true, mine: m ? { item: m.item, qty: m.qty, time: m.time, section: m.section } : null });
+  }
   var items = dishes.filter(isOpen_).map(function (d) {
     return { id: 'r' + d.row, section: d.section, item: d.item, qty: d.qty, time: d.time };
   });
