@@ -314,7 +314,6 @@
   </g>
 </svg>
 </div>
-      <button class="voice" id="voice">🔊 <span data-t="radhe"></span></button>
       <h1 data-t="thanks"></h1>
       <p id="thanks2"></p>
       <div class="card receipt">
@@ -620,8 +619,6 @@
     }catch(e){}
   }
   if(synth && synth.onvoiceschanged!==undefined) synth.onvoiceschanged=function(){};
-  $("#voice").onclick=radhe;
-  if(!synth) $("#voice").hidden=true;
 
   // ---- one dish per person: remembered on this phone ----
   try{ mine=JSON.parse(localStorage.getItem("rk_mine")||"null"); }catch(e){ mine=null; }
@@ -637,7 +634,7 @@
   function finish(rec){
     mine=rec; try{localStorage.setItem("rk_mine",JSON.stringify(rec))}catch(e){}
     $("#cta").textContent=t("ctaDone");
-    fillDone(); show("done"); setTimeout(radhe,350);
+    fillDone(); show("done");
   }
 
   $("#submit").onclick=function(){
@@ -646,8 +643,6 @@
     if(name.length<2){ $("#msg").textContent=t("eName"); $("#name").focus(); return; }
     if(!/^[6-9]\d{9}$/.test(phone)){ $("#msg").textContent=t("ePhone"); $("#phone").focus(); return; }
     $("#msg").textContent="";
-    // unlock speech on iPhone while we still have the tap
-    try{ if(synth){ var u=new SpeechSynthesisUtterance(" "); u.volume=0; synth.speak(u);} }catch(e){}
     var btn=$("#submit"); btn.disabled=true; btn.textContent=t("sending");
     var reset=function(){ btn.disabled=false; btn.textContent=t("submit"); };
     var p=DEMO?new Promise(function(r){setTimeout(function(){r({ok:true,time:sel.time})},600)}):
