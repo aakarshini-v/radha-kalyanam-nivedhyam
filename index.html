@@ -456,7 +456,7 @@
     return q.replace(/\s*nos\b/i," எண்ணம்").replace(/\s*(lt|litre)\b/i," லிட்டர்").replace(/\bdozen\b/i,"டஜன்").replace(/\beach\b/i,"ஒவ்வொன்றும்");
   }
   var TW={"ashtapadhi":"அஷ்டபதி","ashtapadi":"அஷ்டபதி","poojai":"பூஜை","pooja":"பூஜை","morning":"காலை","evening":"மாலை","night":"இரவு",
-    "jan":"ஜனவரி","january":"ஜனவரி","dolotsavam":"டோலோற்சவம்","kalyanam":"கல்யாணம்","for":"","am":"AM","pm":"PM"};
+    "jan":"ஜனவரி","january":"ஜனவரி","dolotsavam":"டோலோற்சவம்","kalyanam":"கல்யாணம்","for":"","am":"AM","pm":"PM","th":"","st":"","nd":"","rd":""};
   function trWords(s){ if(lang!=="ta") return s; return String(s).replace(/[A-Za-z]+/g,function(w){var x=TW[w.toLowerCase()];return x===undefined?w:x;}).replace(/\s+/g," ").trim(); }
   function secParts(sec){
     var s=String(sec||""), m=s.split(/\s*[-–—]{1,2}\s*/), date="", main=s;
