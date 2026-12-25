@@ -84,7 +84,7 @@
   .cat:active{transform:scale(.97)}
   .cat svg{width:72px;height:72px}
   .cat b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
-  body.ta .cat b{font-size:13.5px}
+  body.ta .cat b{font-size:clamp(11.5px,3.3vw,14px);overflow-wrap:normal}
   .cat span{font-size:12.5px;line-height:1.35;color:var(--muted)}
 
   /* contact */
@@ -190,17 +190,8 @@
       </div>
       <h2 class="pickH" data-t="pickCat"></h2>
       <div class="cats" id="cats"></div>
-      <div class="card">
-        <div class="one">🙏 <span data-t="onlyOne"></span></div>
-        <ol class="steps"><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol>
-      </div>
-      <div class="facts">
-        <div class="fact"><b data-t="f1b"></b><span data-t="f1s"></span></div>
-        <div class="fact"><b data-t="f2b"></b><span data-t="f2s"></span></div>
-      </div>
       <div class="card contact-card"></div>
     </div>
-    <footer data-t="foot"></footer>
   </section>
 
   <!-- 3. Dishes -->
@@ -393,7 +384,7 @@
       brand:"ஸ்ரீ ராதா கல்யாணம் · திருவானைக்கோவில்",
       edition:"33-ஆம் ஆண்டு", title:"ஸ்ரீ ராதா கல்யாணம்", when:"திருவானைக்கோவில் · ஜனவரி 9 & 10, 2027",
       f1b:"ஜனவரி 9 & 10", f1s:"சனி & ஞாயிறு, 2027", f2b:"திருவானைக்கோவில்", f2s:"திருச்சிராப்பள்ளி",
-      nivH:"மஹாநைவேத்திய சமர்ப்பணம்",
+      nivH:"மஹாநைவேத்ய சமர்ப்பணம்",
       niv1:"ராம ராம!\nராதே க்ருஷ்ணா !\n\nநம்  ஸ்வாமிக்கு கடந்த இரண்டு வருஷங்களாக 24 அஷ்டபதிகள், பூஜை கீர்த்தனையில் விவரிக்கப்பட்டுள்ள அனைத்து பதார்த்தங்கள், டோலோத்ஸவத்திற்கான அறுசுவை பதார்த்தங்கள் உட்பட பல வித நைவேத்யங்கள் ஸமர்ப்பித்து வருவது போல் இந்த வருடமும்  ஸமர்ப்பிக்க விஞ்ஞாபனம்\n\nஅனைவரும் இந்த கைங்கர்யத்தில் ஈடுட்ட ப்ரார்த்தனை",
       onlyOne:"ஒருவர் ஒரு பதார்த்தம் மட்டுமே தேர்ந்தெடுக்கலாம்.",
       pickCat:"எதற்கு ஸமர்ப்பிக்கிறீர்கள்?", left:"{n} உள்ளன", full:"நிறைவடைந்தது",
