@@ -184,17 +184,19 @@
     <div class="border"></div>
     <div class="content">
       <button class="btn" id="cta" style="margin-bottom:18px" hidden></button>
-      <h2 class="pickH" data-t="pickCat"></h2>
-      <div class="cats" id="cats"></div>
-      <div class="facts">
-        <div class="fact"><b data-t="f1b"></b><span data-t="f1s"></span></div>
-        <div class="fact"><b data-t="f2b"></b><span data-t="f2s"></span></div>
-      </div>
       <div class="card">
         <h2 data-t="nivH"></h2>
         <p data-t="niv1" style="white-space:pre-line"></p>
+      </div>
+      <h2 class="pickH" data-t="pickCat"></h2>
+      <div class="cats" id="cats"></div>
+      <div class="card">
         <div class="one">🙏 <span data-t="onlyOne"></span></div>
         <ol class="steps"><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol>
+      </div>
+      <div class="facts">
+        <div class="fact"><b data-t="f1b"></b><span data-t="f1s"></span></div>
+        <div class="fact"><b data-t="f2b"></b><span data-t="f2s"></span></div>
       </div>
       <div class="card contact-card"></div>
     </div>
@@ -503,7 +505,7 @@
     if(!catOf(m.section)) fillCat(m); else m.section=catOf(m.section);
     return m;
   }
-  function sections(){ var o=CATS.slice(); (items||[]).forEach(function(i){ if(o.indexOf(i.section)<0) o.push(i.section); }); return o; }
+  function sections(){ var o=[CATS[0],CATS[2],CATS[1]]; (items||[]).forEach(function(i){ if(o.indexOf(i.section)<0) o.push(i.section); }); return o; }
   function renderCats(){
     var secs=sections();
     $("#cats").innerHTML=secs.map(function(c,i){
