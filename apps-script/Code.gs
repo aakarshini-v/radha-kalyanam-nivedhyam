@@ -1,9 +1,9 @@
 /**
  * Sri Radha Kalyanam – Mahanivedhyam sign-up backend
  * Standalone Apps Script project (script.google.com) that reads the "Nivedhyam Repsonses" sheet by ID.
- * It also runs the Radha Kalyanam app: gallery uploads, updates, programme, saman and accounts tabs.
+ * It also runs the Radha Kalyanam app: updates, programme, saman and accounts tabs.
  *
- * To update: paste all of this, save, choose "setup" at the top and press Run (allow the Google permissions),
+ * To update: paste all of this, save, choose "setup" at the top and press Run,
  * then Deploy > Manage deployments > Edit > Version: New version > Deploy. The link stays the same.
  *
  * Layout (first tab):
@@ -116,7 +116,6 @@ function clean_(s, max) {
 function doPost(e) {
   var data;
   try { data = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
-  if (data.action === 'guest') return appUpload_(data);
 
   var row = parseInt(String(data.id || '').replace(/^r/, ''), 10);
   var item = String(data.item || '').trim();
@@ -153,7 +152,7 @@ function doPost(e) {
  * Everything below uses its own tabs, after the dishes tab. Organisers type in the tabs; the app shows them.
  *   Updates: newest at the bottom. Programme: put "now" in Status for the item going on.
  *   App settings: relayLink (YouTube link) and relayOn (yes or no); unchavruthi (a message shown to all).
- *   Gallery: delete a row to remove that photo or video from the app.
+ *   Gallery: paste the Google Drive link of a photo under File (shared as "Anyone with the link"); Type "video" for a video.
  *   The two accounts tabs are never sent to the app; it only links to them.
  */
 var APP_TABS = {
@@ -167,7 +166,6 @@ var APP_TABS = {
   'Unchavruthi Accounts': ['Date', 'Received', 'Spent', 'Details']
 };
 var APP_KEYS = ['relayLink', 'relayOn', 'unchavruthi', 'unchavruthiTa'];
-var UPLOADS_PER_DAY = 500; // stops anyone from filling your Drive
 
 // Run this once from the editor. It is safe to run again: it never changes tabs that are already there.
 function setup() {
@@ -182,7 +180,6 @@ function setup() {
     if (name === 'App settings') s.getRange(2, 1, APP_KEYS.length, 1).setValues(APP_KEYS.map(function (k) { return [k]; }));
     if (money) s.getRange(1, 6, 1, 2).setValues([['Balance', '=SUM(B2:B)-SUM(C2:C)']]).setFontWeight('bold');
   });
-  appFolder_();
 }
 
 function appRows_(ss, name) {
@@ -194,7 +191,6 @@ function driveId_(v) { var m = String(v).match(/[-\w]{25,}/); return m ? m[0] : 
 
 function appRead_() {
   var ss = SpreadsheetApp.openById(SHEET_ID), settings = {}, link = function (name) { return ss.getUrl().replace(/[?#].*$/, '') + '#gid=' + ss.getSheetByName(name).getSheetId(); };
-  var isPrivate = DriveApp.getFileById(SHEET_ID).getSharingAccess() === DriveApp.Access.PRIVATE;
   appRows_(ss, 'App settings').forEach(function (r) { if (APP_KEYS.indexOf(r[0]) >= 0) settings[r[0]] = r[1]; });
   return {
     ok: true, app: true, settings: settings,
@@ -210,10 +206,9 @@ function appRead_() {
     updates: appRows_(ss, 'Updates').map(function (r, i) { return { id: 'u' + i, time: r[0], text: r[1], textTa: r[2], photo: driveId_(r[3]) }; })
       .filter(function (u) { return u.text || u.textTa || u.photo; }).slice(-60).reverse(),
     gallery: appRows_(ss, 'Gallery').filter(function (r) { return driveId_(r[1]); }).slice(-300).reverse().map(function (r) {
-      return { photo: driveId_(r[1]), caption: r[2], type: r[3] };
+      return { photo: driveId_(r[1]), caption: r[2], type: r[3].trim().toLowerCase() };
     }),
-    // No accounts links while the sheet can be opened by anyone with its link.
-    rkLink: isPrivate ? link('Radha Kalyanam Accounts') : '', uvLink: isPrivate ? link('Unchavruthi Accounts') : ''
+    rkLink: link('Radha Kalyanam Accounts'), uvLink: link('Unchavruthi Accounts')
   };
 }
 
@@ -227,41 +222,4 @@ function appFresh_() {
   var text = JSON.stringify(appRead_());
   try { CacheService.getScriptCache().put('app', text, 15); } catch (err) { /* too big to keep: only slower */ }
   return text;
-}
-
-// Anyone can add one photo or video to the gallery.
-function appUpload_(b) {
-  var lock = LockService.getScriptLock();
-  try {
-    var file = String(b.file || ''), m = file.slice(0, 60).match(/^data:(image\/jpeg|video\/(?:mp4|quicktime|webm|3gpp));base64,/);
-    if (!m) throw new Error('Only photos and videos can be added.');
-    if (file.length > 42 * 1024 * 1024) throw new Error('That file is too big.');
-    var p = PropertiesService.getScriptProperties(), today = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd');
-    lock.waitLock(20000);
-    var used = String(p.getProperty('UPLOADS') || '').split(' '), n = used[0] === today ? Number(used[1]) : 0;
-    if (n >= UPLOADS_PER_DAY) throw new Error('The gallery is full for today. Please try again tomorrow.');
-    p.setProperty('UPLOADS', today + ' ' + (n + 1));
-    lock.releaseLock(); // saving is slow, so sign-ups need not wait for it
-    var video = m[1].indexOf('video') === 0;
-    var ext = { 'image/jpeg': 'jpg', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/3gpp': '3gp' }[m[1]];
-    var saved = appFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(file.slice(m[0].length)), m[1], 'rk-' + Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd-HHmmss') + '.' + ext));
-    saved.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    lock.waitLock(20000);
-    var s = SpreadsheetApp.openById(SHEET_ID).getSheetByName('Gallery'), at = s.getLastRow() + 1;
-    if (at > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), 100);
-    s.getRange(at, 1, 1, 4).setNumberFormat('@').setValues([[Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm'), saved.getId(), clean_(b.caption, 140), video ? 'video' : '']]);
-    SpreadsheetApp.flush();
-    return ContentService.createTextOutput(appFresh_()).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return json_({ ok: false, error: String(err.message || err) });
-  } finally {
-    if (lock.hasLock()) lock.releaseLock();
-  }
-}
-function appFolder_() {
-  var p = PropertiesService.getScriptProperties(), id = p.getProperty('FOLDER');
-  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (err) { /* make a new one */ } }
-  f = DriveApp.createFolder('Radha Kalyanam photos');
-  p.setProperty('FOLDER', f.getId());
-  return f;
 }
