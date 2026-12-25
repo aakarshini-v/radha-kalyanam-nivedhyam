@@ -9,6 +9,7 @@ Devotees choose one available dish and enter their name and phone number. The re
 
 Managing the sheet:
 - To free a dish, clear its Name and Cont.No cells.
-- To show when a dish should be brought, add a **Time** column.
+- **Category** (Ashtapathi, Poojai or Dolotsavam) decides which icon a dish is under. **Time** is when to bring it. Both may be merged down over several dishes.
+- After changing `Code.gs`: paste it into the Apps Script project, then **Deploy > Manage deployments > Edit > New version**.
 - Qty "Catering" is never shown.
 - Each phone number can take only one dish.

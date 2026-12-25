@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7a1b1b">
+<meta name="color-scheme" content="only light">
 <title>33rd Sri Radha Kalyanam · Thiruvanaikoil · Mahanivedhyam</title>
 <meta name="description" content="Take part in the Mahanivedhyam samarpanam at the 33rd Sri Radha Kalyanam, Thiruvanaikoil, 9 & 10 January 2027.">
 <meta property="og:title" content="33rd Sri Radha Kalyanam · Thiruvanaikoil">
@@ -16,6 +17,7 @@
     --maroon:#7a1b1b; --maroon-d:#5a1010; --gold:#c9962b; --gold-l:#f3e2b3;
     --cream:#fdf8ee; --ink:#2b1a12; --muted:#7a6656; --line:#ead9bd; --ok:#2f7a3b; --err:#b3261e; --green:#1f8a4c;
   }
+  :root{color-scheme:only light}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--cream);color:var(--ink);
     font-family:"Noto Sans","Noto Sans Tamil",system-ui,sans-serif;font-size:16px;line-height:1.55}
@@ -74,6 +76,16 @@
   .fact span{font-size:13px;color:var(--muted)}
   .sticky{position:sticky;bottom:0;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(253,248,238,0),var(--cream) 30%)}
 
+  /* the three nivedhyam icons */
+  .pickH{font-size:20px;color:var(--maroon);margin:0 0 12px;text-align:center}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .cat{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--maroon);padding:14px 4px 12px;min-width:0}
+  .cat:active{transform:scale(.97)}
+  .cat svg{width:72px;height:72px}
+  .cat b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+  body.ta .cat b{font-size:13.5px}
+  .cat span{font-size:12.5px;line-height:1.35;color:var(--muted)}
+
   /* contact */
   .contact{display:flex;align-items:center;gap:12px}
   .contact .who{flex:1}
@@ -84,14 +96,6 @@
   .ic svg{width:22px;height:22px;fill:#fff}
 
   /* dishes */
-  .secHead{margin:14px 16px 0;padding:10px 14px;border-radius:12px;background:var(--maroon);color:#fff;font-weight:700;text-align:center}
-  .secHead small{display:block;font-weight:400;opacity:.85}
-  .tabs{display:grid;gap:8px;padding:14px 16px 0}
-  .tab{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 8px;text-align:center;color:var(--ink)}
-  .tab b{display:block;font-size:15px}
-  .tab span{font-size:12px;color:var(--muted)}
-  .tab.on{border-color:var(--maroon);background:var(--maroon);color:#fff}
-  .tab.on span{color:#f2d9d9}
   .hint{padding:10px 18px 0;color:var(--muted);font-size:14px}
   .count{font-weight:700;color:var(--maroon)}
   .list{padding:8px 16px 120px;display:grid;gap:10px}
@@ -178,6 +182,9 @@
     </div>
     <div class="border"></div>
     <div class="content">
+      <button class="btn" id="cta" style="margin-bottom:18px" hidden></button>
+      <h2 class="pickH" data-t="pickCat"></h2>
+      <div class="cats" id="cats"></div>
       <div class="facts">
         <div class="fact"><b data-t="f1b"></b><span data-t="f1s"></span></div>
         <div class="fact"><b data-t="f2b"></b><span data-t="f2s"></span></div>
@@ -190,15 +197,12 @@
       </div>
       <div class="card contact-card"></div>
     </div>
-    <div class="sticky"><button class="btn" id="cta"></button></div>
     <footer data-t="foot"></footer>
   </section>
 
   <!-- 3. Dishes -->
   <section id="dishes" class="screen">
-    <div class="bar"><button class="back" data-act="home">‹</button><div class="t" data-t="pick"></div><button data-act="lang">அ / A</button></div>
-    <div class="tabs" id="tabs" hidden></div>
-    <div class="secHead" id="secHead" hidden></div>
+    <div class="bar"><button class="back" data-act="home">‹</button><div class="t" id="dishT"></div><button data-act="lang">அ / A</button></div>
     <div id="demo" class="demo" hidden data-t="demo"></div>
     <div class="hint" id="hint"></div>
     <div class="list" id="list"></div>
@@ -353,14 +357,15 @@
       nivH:"Mahanivedhyam samarpanam",
       niv1:"Rama Rama!\nRadhe Krishna!\n\nFor the past two years, we have been offering many kinds of nivedhyam to our Swami, including for the 24 Ashtapadhis, all the dishes described in the Pooja Keerthanai, and the arusuvai (six-taste) dishes for Dolotsavam. It is our humble request to offer them this year as well.\n\nWe pray that everyone takes part in this kainkaryam.",
       onlyOne:"Each person can choose only one dish.",
-      s1:"Choose one dish from the list.", s2:"Enter your name and phone number.", s3:"You'll see when to bring it. Prepare it with devotion.",
+      pickCat:"Choose what to offer for", left:"{n} left", full:"All taken",
+      s1:"Tap an icon and choose one dish.", s2:"Enter your name and phone number.", s3:"You'll see when to bring it. Prepare it with devotion.",
       cta:"Choose my dish", ctaDone:"See my dish",
       foot:"Radhe Krishna 🙏",
       doubts:"For any doubts, contact", call:"Call", wa:"WhatsApp",
       pick:"Choose your dish",
       hint:"{n} dishes available. Tap one to choose.",
       next:"Choose a dish", nextWith:"Continue · ",
-      loading:"Loading dishes…", none:"All dishes have been taken. Thank you for your support! 🙏",
+      loading:"Loading dishes…", none:"All dishes here have been taken. Please try another icon 🙏",
       loadErr:"Couldn't load the list. Please check your internet and try again.", retry:"Try again",
       yourD:"Your details", qtyL:"Quantity", nameL:"Name", phoneL:"Phone number (WhatsApp)",
       submit:"Confirm my samarpanam", sending:"Saving…",
@@ -388,14 +393,15 @@
       nivH:"மஹாநைவேத்திய சமர்ப்பணம்",
       niv1:"ராம ராம!\nராதே க்ருஷ்ணா !\n\nநம்  ஸ்வாமிக்கு கடந்த இரண்டு வருஷங்களாக 24 அஷ்டபதிகள், பூஜை கீர்த்தனையில் விவரிக்கப்பட்டுள்ள அனைத்து பதார்த்தங்கள், டோலோத்ஸவத்திற்கான அறுசுவை பதார்த்தங்கள் உட்பட பல வித நைவேத்யங்கள் ஸமர்ப்பித்து வருவது போல் இந்த வருடமும்  ஸமர்ப்பிக்க விஞ்ஞாபனம்\n\nஅனைவரும் இந்த கைங்கர்யத்தில் ஈடுட்ட ப்ரார்த்தனை",
       onlyOne:"ஒருவர் ஒரு பதார்த்தம் மட்டுமே தேர்ந்தெடுக்கலாம்.",
-      s1:"பட்டியலில் இருந்து ஒரு பதார்த்தத்தைத் தேர்ந்தெடுங்கள்.", s2:"உங்கள் பெயர் மற்றும் தொலைபேசி எண்ணை உள்ளிடுங்கள்.", s3:"எப்போது கொண்டு வர வேண்டும் என்பது காட்டப்படும். பக்தியுடன் தயார் செய்யுங்கள்.",
+      pickCat:"எதற்கு ஸமர்ப்பிக்கிறீர்கள்?", left:"{n} உள்ளன", full:"நிறைவடைந்தது",
+      s1:"ஒரு படத்தைத் தொட்டு, ஒரு பதார்த்தத்தைத் தேர்ந்தெடுங்கள்.", s2:"உங்கள் பெயர் மற்றும் தொலைபேசி எண்ணை உள்ளிடுங்கள்.", s3:"எப்போது கொண்டு வர வேண்டும் என்பது காட்டப்படும். பக்தியுடன் தயார் செய்யுங்கள்.",
       cta:"என் பதார்த்தத்தைத் தேர்ந்தெடுக்க", ctaDone:"என் பதார்த்தம்",
       foot:"ராதே கிருஷ்ணா 🙏",
       doubts:"சந்தேகங்களுக்குத் தொடர்பு கொள்ளவும்", call:"அழைக்க", wa:"WhatsApp",
       pick:"உங்கள் பதார்த்தம்",
       hint:"{n} பதார்த்தங்கள் உள்ளன. ஒன்றைத் தொட்டுத் தேர்ந்தெடுங்கள்.",
       next:"ஒரு பதார்த்தத்தைத் தேர்ந்தெடுங்கள்", nextWith:"தொடரவும் · ",
-      loading:"பட்டியல் ஏற்றப்படுகிறது…", none:"எல்லா பதார்த்தங்களும் எடுக்கப்பட்டுவிட்டன. உங்கள் ஆதரவுக்கு நன்றி! 🙏",
+      loading:"பட்டியல் ஏற்றப்படுகிறது…", none:"இதிலுள்ள எல்லா பதார்த்தங்களும் எடுக்கப்பட்டுவிட்டன. வேறு பிரிவைப் பாருங்கள் 🙏",
       loadErr:"பட்டியலை ஏற்ற முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்.", retry:"மீண்டும் முயல்க",
       yourD:"உங்கள் விவரங்கள்", qtyL:"அளவு", nameL:"பெயர்", phoneL:"தொலைபேசி எண் (WhatsApp)",
       submit:"சமர்ப்பணத்தை உறுதிசெய்", sending:"சேமிக்கப்படுகிறது…",
@@ -434,7 +440,9 @@
     "kalkandu":"கல்கண்டு","thattai":"தட்டை","2 suthu kai murukku":"2 சுத்து கை முறுக்கு","uppu seedai":"உப்புச் சீடை",
     "oma podi":"ஓமப்பொடி","ottu pakoda":"ஓட்டு பக்கோடா","paruppu (thalichu)":"பருப்பு (தாளித்து)","rice (vadichu)":"சாதம் (வடித்து)",
     "sambhar":"சாம்பார்","rasam":"ரசம்","5 types of oorugai":"5 வகை ஊறுகாய்","salt":"உப்பு","milk (dolotsavam)":"பால் (டோலோற்சவம்)",
-    "salted nuts":"உப்பிட்ட கொட்டை வகைகள்"
+    "salted nuts":"உப்பிட்ட கொட்டை வகைகள்","dates":"பேரீச்சம்பழம்","sugarcane juice":"கரும்புச் சாறு","roti":"ரொட்டி",
+    "elandha pazham":"இலந்தைப் பழம்","masala pal":"மசாலா பால்","salted cashew pista badam":"உப்பிட்ட முந்திரி, பிஸ்தா, பாதாம்",
+    "pavakkai chips":"பாகற்காய் சிப்ஸ்","then nellikkai":"தேன் நெல்லிக்காய்","therattipal":"திரட்டிப்பால்","manga pachadi":"மாங்காய் பச்சடி","karaaboondhi":"காராபூந்தி"
   };
 
   // Demo list = the dishes in your sheet (only used until the sheet is connected)
@@ -454,8 +462,8 @@
     q=String(q||"").trim(); if(lang!=="ta") return q;
     return q.replace(/\s*nos\b/i," எண்ணம்").replace(/\s*(lt|litre)\b/i," லிட்டர்").replace(/\bdozen\b/i,"டஜன்").replace(/\beach\b/i,"ஒவ்வொன்றும்");
   }
-  var TW={"ashtapadhi":"அஷ்டபதி","ashtapadi":"அஷ்டபதி","poojai":"பூஜை","pooja":"பூஜை","morning":"காலை","evening":"மாலை","night":"இரவு",
-    "jan":"ஜனவரி","january":"ஜனவரி","dolotsavam":"டோலோற்சவம்","kalyanam":"கல்யாணம்","for":"","am":"AM","pm":"PM","th":"","st":"","nd":"","rd":""};
+  var TW={"ashtapadhi":"அஷ்டபதி","ashtapadi":"அஷ்டபதி","ashtapathi":"அஷ்டபதி","poojai":"பூஜை","pooja":"பூஜை","morning":"காலை","evening":"மாலை","night":"இரவு",
+    "jan":"ஜனவரி","january":"ஜனவரி","dolotsavam":"டோலோத்ஸவம்","kalyanam":"கல்யாணம்","for":"","am":"AM","pm":"PM","th":"","st":"","nd":"","rd":""};
   function trWords(s){ if(lang!=="ta") return s; return String(s).replace(/[A-Za-z]+/g,function(w){var x=TW[w.toLowerCase()];return x===undefined?w:x;}).replace(/\s+/g," ").trim(); }
   function secParts(sec){
     var s=String(sec||""), m=s.split(/\s*[-–—]{1,2}\s*/), date="", main=s;
@@ -463,6 +471,50 @@
     main=main.replace(/^for\s+/i,"").replace(/\s*\(([^)]+)\)\s*/," · $1");
     return {main:trWords(main), sub:trWords(date)};
   }
+  // ---- categories: from the sheet's Category column ----
+  var ICON={
+    a:'<svg viewBox="0 0 96 96" aria-hidden="true"><g transform="rotate(-8 48 40)"><rect x="8" y="20" width="80" height="13" rx="3" fill="#e9c98a"/><rect x="8" y="35" width="80" height="13" rx="3" fill="#dcb56b"/><rect x="8" y="50" width="80" height="13" rx="3" fill="#e9c98a"/><path d="M16 26.500h26M54 26.500h26M16 41.500h26M54 41.500h26M16 56.500h26M54 56.500h26" stroke="#7a4a1b" stroke-width="2" stroke-dasharray="5 2"/><path d="M48 16v52" stroke="#a3182b" stroke-width="3"/></g><g stroke="#8a5a12" stroke-width="2" fill="#f0b93a"><ellipse cx="34" cy="78" rx="15" ry="9"/><ellipse cx="64" cy="76" rx="15" ry="9"/></g><circle cx="34" cy="77" r="4" fill="#a3182b"/><circle cx="64" cy="75" r="4" fill="#a3182b"/><path d="M34 77Q49 58 64 75" fill="none" stroke="#a3182b" stroke-width="2.500"/></svg>',
+    p:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 6c9 11 13 18 13 25a13 13 0 01-26 0c0-7 4-14 13-25z" fill="#f28c28"/><path d="M48 19c5 6 7 10 7 14a7 7 0 01-14 0c0-4 2-8 7-14z" fill="#ffe08a"/><path d="M14 44h68c-2 14-14 21-26 22v8h14l6 12H20l6-12h14v-8C28 65 16 58 14 44z" fill="#c9962b"/><path d="M14 44h68l-1.500 6h-65z" fill="#e8bd55"/><path d="M26 74h44" stroke="#8a5a12" stroke-width="2.500"/><g fill="#a3182b"><circle cx="32" cy="56" r="2.600"/><circle cx="48" cy="58" r="2.600"/><circle cx="64" cy="56" r="2.600"/></g></svg>',
+    d:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M10 90V20Q48-4 86 20v70" fill="none" stroke="#7a1b1b" stroke-width="6" stroke-linecap="round"/><path d="M14 24Q22 36 31 22 39 34 48 20 57 34 65 22 74 36 82 24" fill="none" stroke="#2f7a3b" stroke-width="3"/><g fill="#f5be1b"><circle cx="22" cy="31" r="4"/><circle cx="39" cy="28.500" r="4"/><circle cx="57" cy="28.500" r="4"/><circle cx="74" cy="31" r="4"/></g><path d="M28 26v42M68 26v42" stroke="#c9962b" stroke-width="3" stroke-dasharray="5 2"/><rect x="20" y="66" width="56" height="9" rx="4" fill="#c9962b"/><path d="M26 66c0-9 7-12 22-12s22 3 22 12z" fill="#a3182b"/><path d="M31 54V42h34v12" fill="#f3e2b3" stroke="#c9962b" stroke-width="2.500"/><path d="M26 75v5M36 75v5M48 75v5M60 75v5M70 75v5" stroke="#f5be1b" stroke-width="3" stroke-linecap="round"/></svg>',
+    x:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M8 52C22 20 74 20 88 52 74 84 22 84 8 52z" fill="#2f7a3b"/><path d="M8 52h80" stroke="#9fd0a8" stroke-width="3"/><circle cx="48" cy="50" r="13" fill="#fff"/></svg>'
+  };
+  var CATS=["Ashtapathi","Poojai","Dolotsavam"];
+  function catOf(s){ s=String(s||""); return /ashta/i.test(s)?CATS[0]:/pooj/i.test(s)?CATS[1]:/dolo/i.test(s)?CATS[2]:""; }
+  function catIcon(c){ return ICON[c===CATS[0]?"a":c===CATS[1]?"p":c===CATS[2]?"d":"x"]; }
+  /* Used only while the Apps Script is still the older version, which does not send the Category column.
+     Copied from the sheet on 25 Dec 2026. After the script is updated, everything comes from the sheet itself. */
+  var OLD_P="honey|ghee|thayir (maattu paal thayir)|5 varieties of bananas|mango|pala cholai|thinai maavu urundai|thenguzhal|thenga paal|sunda kaachina paal|appam|vada|paanagam|6 varieties of fruits|kozhukattai|seeyam|naatu chakkarai|milagu|elakkai|paayasam|white sugar|karichikai|paruppu (thalichu)|kalkandu".split("|");
+  var OLD_D="thattai|2 suthu kai murukku|uppu seedai|oma podi|ottu pakoda|paruppu (thalichu)|dates|sugarcane juice|roti|elandha pazham|masala pal|salted cashew pista badam|pavakkai chips|then nellikkai|therattipal|manga pachadi|karaaboondhi".split("|");
+  var OLD_T={"Ashtapathi":"Jan 9th 10am","Poojai":"Jan 9th 6pm","Dolotsavam":"Jan 9th 8pm"};
+  function fillCat(it){ // one item from the older script: add its category and time
+    var k=key(it.item), p=OLD_P.indexOf(k)>=0, d=OLD_D.indexOf(k)>=0, row=parseInt(String(it.id||"").slice(1),10), c;
+    if(p&&d){ if(!row) return it; c=row>50?CATS[2]:CATS[1]; } else c=d?CATS[2]:p?CATS[1]:CATS[0];
+    it.section=c; if(!it.time) it.time=(k==="moti laddu"||k==="badam halwa")?"Jan 10th 8am":OLD_T[c];
+    return it;
+  }
+  function tidy(list){
+    var old=!list.some(function(x){return catOf(x.section)}) && list.every(function(x){return x.section===list[0].section});
+    return list.map(function(x){ if(old) return fillCat(x); x.section=catOf(x.section)||x.section; return x; });
+  }
+  function tidyMine(m,prev){ // a saved or returned dish; keep what this phone already knew
+    if(!m) return m;
+    if(prev&&key(prev.item)===key(m.item)&&catOf(prev.section)&&!catOf(m.section)){ m.section=prev.section; m.time=m.time||prev.time; }
+    if(!catOf(m.section)) fillCat(m); else m.section=catOf(m.section);
+    return m;
+  }
+  function sections(){ var o=CATS.slice(); (items||[]).forEach(function(i){ if(o.indexOf(i.section)<0) o.push(i.section); }); return o; }
+  function renderCats(){
+    var secs=sections();
+    $("#cats").innerHTML=secs.map(function(c,i){
+      var n=(items||[]).filter(function(x){return x.section===c}).length;
+      return '<button class="cat" data-i="'+i+'">'+catIcon(c)+'<b>'+esc(trWords(c))+'</b><span>'+(loadState==="ok"?(n?esc(t("left")).replace("{n}",n):esc(t("full"))):"&nbsp;")+'</span></button>';
+    }).join("");
+    $$(".cat").forEach(function(b){ b.onclick=function(){
+      if(mine){ fillDone(); show("done"); checkMine(); return; } // one dish per person
+      sess=secs[+b.getAttribute("data-i")]; sel=null; updateNext(); show("dishes"); load(items&&loadState==="ok"); renderList();
+    }; });
+  }
+
   function sessLabel(it){ var p=secParts(it.section); return p.main+(p.sub?" · "+p.sub:""); }
 
   function show(id){
@@ -485,7 +537,7 @@
     document.body.classList.toggle("ta",lang==="ta");
     $$("[data-t]").forEach(function(el){el.textContent=t(el.getAttribute("data-t"))});
     $("#demo").hidden=!DEMO;
-    $("#cta").textContent = mine ? t("ctaDone") : t("cta");
+    $("#cta").textContent=t("ctaDone"); $("#cta").hidden=!mine;
     renderContact(); renderList(); updateNext();
     if(sel) fillChosen();
     if(mine) fillDone();
@@ -497,19 +549,16 @@
     b.onclick=function(){
       var a=b.getAttribute("data-act");
       if(a==="lang") setLang(lang==="ta"?"en":"ta");
-      else if(a==="home") show("home");
+      else if(a==="home"){ sel=null; updateNext(); show("home"); }
       else if(a==="dishes-back") show("dishes");
     };
   });
-  $("#cta").onclick=function(){
-    if(mine){ fillDone(); show("done"); checkMine(); return; }
-    sel=null; updateNext(); show("dishes"); load();
-  };
+  $("#cta").onclick=function(){ if(mine){ fillDone(); show("done"); checkMine(); } };
 
   // Ask the sheet if this phone still has a dish. If the organisers cleared it, forget it here too.
   function forgetMine(){
     mine=null; try{localStorage.removeItem("rk_mine")}catch(e){}
-    $("#cta").textContent=t("cta");
+    $("#cta").hidden=true;
   }
   function checkMine(){
     if(!mine||DEMO||!API) return;
@@ -521,9 +570,9 @@
         if(!d||!d.ok) return;
         if(!d.mine){
           forgetMine();
-          if($("#done").classList.contains("on")){ sel=null; updateNext(); show("dishes"); load(); }
+          if($("#done").classList.contains("on")){ sel=null; updateNext(); show("home"); load(); }
         } else {
-          var keep=mine.name; mine={item:d.mine.item,qty:d.mine.qty,time:d.mine.time,section:d.mine.section,name:keep,phone:ph};
+          mine=tidyMine({item:d.mine.item,qty:d.mine.qty,time:d.mine.time,section:d.mine.section,name:mine.name,phone:ph},mine);
           try{localStorage.setItem("rk_mine",JSON.stringify(mine))}catch(e){}
           if($("#done").classList.contains("on")) fillDone();
         }
@@ -534,43 +583,29 @@
     if(quiet){
       if(DEMO||!API||loadState!=="ok") return;
       fetch(API+(API.indexOf("?")>-1?"&":"?")+"t="+Date.now()).then(function(r){return r.json()}).then(function(d){
-        if(!d.ok) return; items=d.items;
+        if(!d.ok) return; items=tidy(d.items);
         if(sel && !items.some(function(x){return x.id===sel.id})) sel=null;
         renderList(); updateNext();
       }).catch(function(){});
       return;
     }
     loadState="loading"; renderList();
-    if(DEMO){ setTimeout(function(){ items=DEMO_ITEMS.slice(); loadState="ok"; renderList(); },300); return; }
+    if(DEMO){ setTimeout(function(){ items=tidy(DEMO_ITEMS.slice()); loadState="ok"; renderList(); },300); return; }
     var ctl=window.AbortController?new AbortController():null; if(ctl) setTimeout(function(){ctl.abort()},25000);
     fetch(API+(API.indexOf("?")>-1?"&":"?")+"t="+Date.now(), ctl?{signal:ctl.signal}:{})
       .then(function(r){return r.json()})
-      .then(function(d){ if(!d.ok) throw 0; items=d.items; loadState="ok"; renderList(); })
+      .then(function(d){ if(!d.ok) throw 0; items=tidy(d.items); loadState="ok"; renderList(); })
       .catch(function(){ loadState="err"; renderList(); });
   }
 
-  function sections(){ var seen=[]; (items||[]).forEach(function(i){ if(seen.indexOf(i.section)<0) seen.push(i.section); }); return seen; }
-  function renderTabs(){
-    var secs=sections(), tabs=$("#tabs"), head=$("#secHead");
-    if(sess===null||secs.indexOf(sess)<0) sess=secs[0]||null;
-    if(secs.length>1){
-      head.hidden=true; tabs.hidden=false;
-      tabs.style.gridTemplateColumns="repeat("+Math.min(secs.length,3)+",1fr)";
-      tabs.innerHTML=secs.map(function(s,i){var p=secParts(s);
-        return '<button class="tab'+(s===sess?" on":"")+'" data-i="'+i+'"><b>'+esc(p.main)+'</b><span>'+esc(p.sub)+'</span></button>';}).join("");
-      $$(".tab").forEach(function(b){ b.onclick=function(){ sess=secs[+b.getAttribute("data-i")]; sel=null; renderList(); updateNext(); }; });
-    } else if(secs.length===1){
-      tabs.hidden=true; head.hidden=false; var p=secParts(secs[0]);
-      head.innerHTML=esc(p.main)+(p.sub?'<small>'+esc(p.sub)+'</small>':'');
-    } else { tabs.hidden=true; head.hidden=true; }
-  }
   function renderList(){
     var box=$("#list"), hint=$("#hint");
-    if(loadState!=="ok"){ $("#tabs").hidden=true; $("#secHead").hidden=true; hint.textContent=""; }
+    renderCats();
+    $("#dishT").textContent=sess?trWords(sess):t("pick");
+    if(loadState!=="ok") hint.textContent="";
     if(loadState==="loading"){ box.innerHTML='<div class="state"><div class="spin"></div>'+esc(t("loading"))+'</div>'; return; }
-    if(loadState==="err"){ box.innerHTML='<div class="state">'+esc(t("loadErr"))+'<br><br><button class="btn ghost" id="retry">'+esc(t("retry"))+'</button></div>'; $("#retry").onclick=load; return; }
+    if(loadState==="err"){ box.innerHTML='<div class="state">'+esc(t("loadErr"))+'<br><br><button class="btn ghost" id="retry">'+esc(t("retry"))+'</button></div>'; $("#retry").onclick=function(){load()}; return; }
     if(!items){ box.innerHTML=""; return; }
-    renderTabs();
     var list=items.filter(function(it){return it.section===sess});
     hint.innerHTML=list.length?esc(t("hint")).replace("{n}",'<span class="count">'+list.length+'</span>'):"";
     if(!list.length){ box.innerHTML='<div class="state">'+esc(t("none"))+'</div>'; return; }
@@ -622,6 +657,7 @@
 
   // ---- one dish per person: remembered on this phone ----
   try{ mine=JSON.parse(localStorage.getItem("rk_mine")||"null"); }catch(e){ mine=null; }
+  mine=tidyMine(mine);
   try{ $("#name").value=localStorage.getItem("rk_name")||""; $("#phone").value=localStorage.getItem("rk_phone")||""; }catch(e){}
 
   function fillDone(){
@@ -632,8 +668,8 @@
     $("#thanks2").textContent=mine.already?t("already"):t("thanks2");
   }
   function finish(rec){
-    mine=rec; try{localStorage.setItem("rk_mine",JSON.stringify(rec))}catch(e){}
-    $("#cta").textContent=t("ctaDone");
+    mine=rec=tidyMine(rec); try{localStorage.setItem("rk_mine",JSON.stringify(rec))}catch(e){}
+    $("#cta").textContent=t("ctaDone"); $("#cta").hidden=false;
     fillDone(); show("done");
   }
 
@@ -664,7 +700,7 @@
     }).catch(function(){ reset(); $("#msg").textContent=t("eNet"); });
   };
 
-  setInterval(function(){ if($("#dishes").classList.contains("on")) load(true); },20000);
+  setInterval(function(){ if($("#dishes").classList.contains("on")||$("#home").classList.contains("on")) load(true); },20000);
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState!=="visible") return;
     if($("#dishes").classList.contains("on")) load(true);
@@ -676,6 +712,7 @@
   if(saved) lang=saved;
   applyLang();
   show("lang");
+  load();
 })();
 </script>
 </body>
