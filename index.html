@@ -710,5 +710,25 @@
   load();
 })();
 </script>
+<script>
+/* Always show the latest version: when the site has changed since this page was loaded, refresh it once.
+   Never while someone is filling in the form or watching the relay. */
+(function(){
+  var loaded=Date.parse(document.lastModified),url=location.href.split('#')[0];
+  function busy(){try{return !document.querySelector('#home.on,#lang.on')}catch(e){return false}}
+  function check(){
+    if(document.hidden||busy())return;
+    fetch(url,{method:'HEAD',cache:'no-store'}).then(function(r){
+      var now=Date.parse(r.headers.get('last-modified'));
+      if(!r.ok||!(now>loaded+1000)||sessionStorage.getItem('rk_v_niv')===String(now))return;
+      sessionStorage.setItem('rk_v_niv',String(now)); // only one refresh for each new version
+      return fetch(url,{cache:'reload'}).then(function(){if(!busy())location.reload()});
+    }).catch(function(){});
+  }
+  check();setInterval(check,120000);
+  document.addEventListener('visibilitychange',check);
+  addEventListener('pageshow',function(e){if(e.persisted)check()});
+})();
+</script>
 </body>
 </html>
