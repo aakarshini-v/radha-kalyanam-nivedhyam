@@ -154,7 +154,7 @@ function doPost(e) {
  *   Updates: newest at the bottom. Programme: put "now" in Status for the item going on.
  *   App settings: relayLink (YouTube link) and relayOn (yes or no); unchavruthi (a message shown to all).
  *   Gallery: paste the Google Drive link of a photo under File (shared as "Anyone with the link"); Type "video" for a video.
- *   Activities: Activity, When, People needed (empty = no limit). People add their own names in the app, and everyone
+ *   Activities: Activity, When, People needed (empty = 1). People add their own names in the app, and everyone
  *     can see them. To remove someone, delete the name in the Volunteers column. Names are separated by commas.
  *   The two accounts tabs are never sent to the app; it only links to them.
  */
@@ -258,7 +258,7 @@ function appVolunteer_(b) {
     var a = appActivities_(ss).filter(function (x) { return x.id === Number(b.id); })[0];
     if (!a || (a.title || a.titleTa) !== String(b.activity || '')) return json_({ ok: false, error: 'gone' });
     if (a.names.some(function (x) { return x.toLowerCase() === name.toLowerCase(); })) return json_({ ok: false, error: 'already' });
-    if (a.names.length >= (a.need || 200)) return json_({ ok: false, error: 'full' });
+    if (a.names.length >= (a.need || 1)) return json_({ ok: false, error: 'full' });
     ss.getSheetByName('Activities').getRange(a.id, 5).setNumberFormat('@').setValue(a.names.concat(name).join(', '));
     SpreadsheetApp.flush();
     return ContentService.createTextOutput(appFresh_()).setMimeType(ContentService.MimeType.JSON);
