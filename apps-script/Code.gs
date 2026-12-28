@@ -116,6 +116,7 @@ function clean_(s, max) {
 function doPost(e) {
   var data;
   try { data = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
+  if (data.action === 'volunteer') return appVolunteer_(data);
 
   var row = parseInt(String(data.id || '').replace(/^r/, ''), 10);
   var item = String(data.item || '').trim();
@@ -153,6 +154,8 @@ function doPost(e) {
  *   Updates: newest at the bottom. Programme: put "now" in Status for the item going on.
  *   App settings: relayLink (YouTube link) and relayOn (yes or no); unchavruthi (a message shown to all).
  *   Gallery: paste the Google Drive link of a photo under File (shared as "Anyone with the link"); Type "video" for a video.
+ *   Activities: Activity, When, People needed (empty = no limit). People add their own names in the app, and everyone
+ *     can see them. To remove someone, delete the name in the Volunteers column. Names are separated by commas.
  *   The two accounts tabs are never sent to the app; it only links to them.
  */
 var APP_TABS = {
@@ -161,6 +164,7 @@ var APP_TABS = {
   'Programme': ['Day', 'Time', 'Title', 'Note', 'Status', 'Title Tamil', 'Note Tamil'],
   'Unchavruthi': ['Date', 'Time', 'Place', 'Note', 'Place Tamil', 'Note Tamil'],
   'Unchavruthi Saman': ['Item', 'Quantity', 'Ready', 'Who'],
+  'Activities': ['Activity', 'Activity Tamil', 'When', 'People needed', 'Volunteers'],
   'Gallery': ['Time', 'File', 'Caption', 'Type'],
   'Radha Kalyanam Accounts': ['Date', 'Received', 'Spent', 'Details'],
   'Unchavruthi Accounts': ['Date', 'Received', 'Spent', 'Details']
@@ -170,16 +174,16 @@ var APP_KEYS = ['relayLink', 'relayOn', 'unchavruthi', 'unchavruthiTa'];
 // Run this once from the editor. It is safe to run again: it never changes tabs that are already there.
 function setup() {
   var ss = SpreadsheetApp.openById(SHEET_ID);
-  Object.keys(APP_TABS).forEach(function (name) {
-    if (ss.getSheetByName(name)) return;
-    var s = ss.insertSheet(name, ss.getSheets().length); // at the end, so the dishes stay the first tab
-    var head = APP_TABS[name], money = / Accounts$/.test(name);
-    if (!money) s.getRange(1, 1, s.getMaxRows(), head.length).setNumberFormat('@'); // times stay as typed
-    s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
-    s.setFrozenRows(1);
-    if (name === 'App settings') s.getRange(2, 1, APP_KEYS.length, 1).setValues(APP_KEYS.map(function (k) { return [k]; }));
-    if (money) s.getRange(1, 6, 1, 2).setValues([['Balance', '=SUM(B2:B)-SUM(C2:C)']]).setFontWeight('bold');
-  });
+  Object.keys(APP_TABS).forEach(function (name) { if (!ss.getSheetByName(name)) makeTab_(ss, name); });
+}
+function makeTab_(ss, name) {
+  var s = ss.insertSheet(name, ss.getSheets().length); // at the end, so the dishes stay the first tab
+  var head = APP_TABS[name], money = / Accounts$/.test(name);
+  if (!money) s.getRange(1, 1, s.getMaxRows(), head.length).setNumberFormat('@'); // times stay as typed
+  s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  s.setFrozenRows(1);
+  if (name === 'App settings') s.getRange(2, 1, APP_KEYS.length, 1).setValues(APP_KEYS.map(function (k) { return [k]; }));
+  if (money) s.getRange(1, 6, 1, 2).setValues([['Balance', '=SUM(B2:B)-SUM(C2:C)']]).setFontWeight('bold');
 }
 
 function appRows_(ss, name) {
@@ -208,8 +212,43 @@ function appRead_() {
     gallery: appRows_(ss, 'Gallery').filter(function (r) { return driveId_(r[1]); }).slice(-300).reverse().map(function (r) {
       return { photo: driveId_(r[1]), caption: r[2], type: r[3].trim().toLowerCase() };
     }),
+    activities: appActivities_(ss),
     rkLink: link('Radha Kalyanam Accounts'), uvLink: link('Unchavruthi Accounts')
   };
+}
+
+function appActivities_(ss) {
+  if (!ss.getSheetByName('Activities')) { // the first time only: make the tab, so nobody has to run setup
+    var lock = LockService.getScriptLock();
+    if (lock.tryLock(5000)) { try { if (!ss.getSheetByName('Activities')) makeTab_(ss, 'Activities'); SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
+    return [];
+  }
+  return appRows_(ss, 'Activities').map(function (r, i) {
+    return { id: i + 2, title: r[0].trim(), titleTa: r[1].trim(), when: r[2].trim(), need: parseInt(r[3], 10) || 0, names: names_(r[4]) };
+  }).filter(function (a) { return a.title || a.titleTa; });
+}
+function names_(cell) { return String(cell).split(/[,\n]+/).map(function (x) { return x.trim(); }).filter(String); }
+
+// Anyone can add their name to an activity.
+function appVolunteer_(b) {
+  var name = clean_(String(b.name || '').replace(/[,\s]+/g, ' '), 60);
+  if (name.length < 2) return json_({ ok: false, error: 'name' });
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return json_({ ok: false, error: 'busy' });
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID);
+    var a = appActivities_(ss).filter(function (x) { return x.id === Number(b.id); })[0];
+    if (!a || (a.title || a.titleTa) !== String(b.activity || '')) return json_({ ok: false, error: 'gone' });
+    if (a.names.some(function (x) { return x.toLowerCase() === name.toLowerCase(); })) return json_({ ok: false, error: 'already' });
+    if (a.names.length >= (a.need || 200)) return json_({ ok: false, error: 'full' });
+    ss.getSheetByName('Activities').getRange(a.id, 5).setNumberFormat('@').setValue(a.names.concat(name).join(', '));
+    SpreadsheetApp.flush();
+    return ContentService.createTextOutput(appFresh_()).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return json_({ ok: false, error: String(err.message || err) });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function appGet_() {
