@@ -171,6 +171,23 @@ var APP_TABS = {
 };
 var APP_KEYS = ['relayLink', 'relayOn', 'unchavruthi', 'unchavruthiTa'];
 
+// The first list of activities. Used only when the Activities tab is made; after that, change them in the sheet.
+var FIRST_ACTIVITIES = [
+  ["Swamy padam collection", "ஸ்வாமி படம் சேகரிப்பு"],
+  ["Kolam", "கோலம்"],
+  ["Swamy alankaram", "ஸ்வாமி அலங்காரம்"],
+  ["Mangala akshadhai", "மங்கள அக்ஷதை"],
+  ["Poojai", "பூஜை"],
+  ["Money collection and reception at the entrance", "நுழைவாயிலில் வரவேற்பு மற்றும் பண வசூல்"],
+  ["Periya vilakku: thiri, ennai", "பெரிய விளக்கு: திரி, எண்ணெய்"],
+  ["Dhivyanamam: thiri, nei", "திவ்யநாமம்: திரி, நெய்"],
+  ["Ganapathi homam: kozhukattai, appam, ellu urundai", "கணபதி ஹோமம்: கொழுக்கட்டை, அப்பம், எள்ளு உருண்டை"],
+  ["Pushpa alankaram", "புஷ்ப அலங்காரம்"],
+  ["Bakshanam collection and distribution", "பக்ஷணங்கள் சேகரிப்பு மற்றும் விநியோகம்"],
+  ["Veshti, podavai and paruppu thengai: collection, recording and distribution", "வேஷ்டி, புடவை, பருப்பு தேங்காய்: சேகரிப்பு, பதிவு மற்றும் விநியோகம்"],
+  ["Akshadhai packeting after muhurtham", "முஹூர்த்தத்திற்குப் பின் அக்ஷதை பொட்டலம் போடுதல்"]
+];
+
 // Run this once from the editor. It is safe to run again: it never changes tabs that are already there.
 function setup() {
   var ss = SpreadsheetApp.openById(SHEET_ID);
@@ -183,6 +200,7 @@ function makeTab_(ss, name) {
   s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
   s.setFrozenRows(1);
   if (name === 'App settings') s.getRange(2, 1, APP_KEYS.length, 1).setValues(APP_KEYS.map(function (k) { return [k]; }));
+  if (name === 'Activities') s.getRange(2, 1, FIRST_ACTIVITIES.length, 2).setValues(FIRST_ACTIVITIES);
   if (money) s.getRange(1, 6, 1, 2).setValues([['Balance', '=SUM(B2:B)-SUM(C2:C)']]).setFontWeight('bold');
 }
 
@@ -221,7 +239,7 @@ function appActivities_(ss) {
   if (!ss.getSheetByName('Activities')) { // the first time only: make the tab, so nobody has to run setup
     var lock = LockService.getScriptLock();
     if (lock.tryLock(5000)) { try { if (!ss.getSheetByName('Activities')) makeTab_(ss, 'Activities'); SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
-    return [];
+    if (!ss.getSheetByName('Activities')) return [];
   }
   return appRows_(ss, 'Activities').map(function (r, i) {
     return { id: i + 2, title: r[0].trim(), titleTa: r[1].trim(), when: r[2].trim(), need: parseInt(r[3], 10) || 0, names: names_(r[4]) };
